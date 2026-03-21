@@ -54,3 +54,4 @@ package-lock.json
 skills-lock.json
 
 .env
+CLAUDE.md
