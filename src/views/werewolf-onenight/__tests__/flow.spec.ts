@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createRouter, createMemoryHistory } from 'vue-router'
 import WerewolfOnenight from '../index.vue'
 
 // ─── Stubs ────────────────────────────────────────────────────────────────────
@@ -65,9 +66,16 @@ vi.mock('../composables/useSpeech', () => ({
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function mountGame() {
+async function mountGame() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/werewolf-onenight', component: WerewolfOnenight }],
+  })
+  router.push('/werewolf-onenight')
+  await router.isReady()
   return mount(WerewolfOnenight, {
     global: {
+      plugins: [router],
       stubs: {
         RouterLink: { template: '<a><slot /></a>' },
       },
@@ -103,9 +111,9 @@ async function completeNightPhase(wrapper: Wrapper) {
 
 describe('NARRATOR_ONLY mode', () => {
   it('SETUP shows player-count stepper, not player-name list', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
-    await findBtn(w, 'Quản Trò AI')!.trigger('click')
+    await findBtn(w, 'Quản Trò')!.trigger('click')
 
     expect(w.html()).toContain('Thiết Lập Ván Chơi') // setup title
     expect(w.html()).toContain('Số lượng người chơi') // narrator-only count label
@@ -113,9 +121,9 @@ describe('NARRATOR_ONLY mode', () => {
   })
 
   it('startGame skips REVEAL and enters NIGHT directly', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
-    await findBtn(w, 'Quản Trò AI')!.trigger('click')
+    await findBtn(w, 'Quản Trò')!.trigger('click')
     await findBtn(w, 'BẮT ĐẦU CHƠI')!.trigger('click')
 
     expect(w.html()).toContain('Màn Đêm Buông Xuống') // night intro
@@ -123,9 +131,9 @@ describe('NARRATOR_ONLY mode', () => {
   })
 
   it('full flow: HOME → SETUP → NIGHT → DAY → VOTING → HOME (no result screen)', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
-    await findBtn(w, 'Quản Trò AI')!.trigger('click')
+    await findBtn(w, 'Quản Trò')!.trigger('click')
     await findBtn(w, 'BẮT ĐẦU CHƠI')!.trigger('click')
 
     await completeNightPhase(w)
@@ -135,7 +143,7 @@ describe('NARRATOR_ONLY mode', () => {
     expect(w.html()).toContain('Thời Khắc Phán Xét!')
 
     // NARRATOR_ONLY skips result — returns to HOME
-    await findBtn(w, 'XEM KẾT QUẢ')!.trigger('click')
+    await findBtn(w, 'KẾT THÚC VÁN')!.trigger('click')
     expect(w.html()).toContain('Ma Sói') // back on HOME
     expect(w.html()).not.toContain('Lật Bài!')
   })
@@ -145,7 +153,7 @@ describe('NARRATOR_ONLY mode', () => {
 
 describe('SINGLE_DEVICE mode', () => {
   it('SETUP shows player-name list with Add button, not narrator stepper', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
     await findBtn(w, 'Chơi Chung 1 Điện Thoại')!.trigger('click')
 
@@ -155,7 +163,7 @@ describe('SINGLE_DEVICE mode', () => {
   })
 
   it('startGame enters REVEAL phase, not NIGHT', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
     await findBtn(w, 'Chơi Chung 1 Điện Thoại')!.trigger('click')
     await findBtn(w, 'BẮT ĐẦU CHƠI')!.trigger('click')
@@ -165,7 +173,7 @@ describe('SINGLE_DEVICE mode', () => {
   })
 
   it('REVEAL passes phone through all 3 players then enters NIGHT', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
     await findBtn(w, 'Chơi Chung 1 Điện Thoại')!.trigger('click')
     await findBtn(w, 'BẮT ĐẦU CHƠI')!.trigger('click')
@@ -180,7 +188,7 @@ describe('SINGLE_DEVICE mode', () => {
   })
 
   it('full flow: HOME → SETUP → REVEAL → NIGHT → DAY → VOTING → RESULT', async () => {
-    const w = mountGame()
+    const w = await mountGame()
 
     await findBtn(w, 'Chơi Chung 1 Điện Thoại')!.trigger('click')
     await findBtn(w, 'BẮT ĐẦU CHƠI')!.trigger('click')

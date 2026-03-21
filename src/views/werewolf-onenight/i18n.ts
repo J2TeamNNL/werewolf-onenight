@@ -76,6 +76,7 @@ export interface Translations {
     title: string
     sub: string
     resultBtn: string
+    exitBtn: string
   }
   result: {
     badge: string
@@ -95,9 +96,9 @@ export const translations: Record<Language, Translations> = {
       title: 'Ma Sói',
       titleAccent: 'Một Đêm',
       subtitle: 'Trò chơi suy luận kịch tính — chỉ 1 đêm duy nhất',
-      narratorMode: 'Quản Trò AI',
+      narratorMode: 'Quản Trò',
       narratorModeBadge: '(Dùng bài thật)',
-      narratorModeDesc: 'AI đọc lời thoại điều phối ban đêm. Cần có bộ bài Ma Sói thật.',
+      narratorModeDesc: 'Đọc lời thoại điều phối ban đêm. Cần có bộ bài Ma Sói thật.',
       singleMode: 'Chơi Chung 1 Điện Thoại',
       singleModeDesc:
         'Không cần bài thật. Truyền tay điện thoại để xem vai và thực hiện chức năng.',
@@ -163,6 +164,7 @@ export const translations: Record<Language, Translations> = {
       title: 'Thời Khắc Phán Xét!',
       sub: 'Đếm 1, 2, 3 và cùng lúc chỉ tay vào người bạn muốn treo cổ.',
       resultBtn: 'XEM KẾT QUẢ',
+      exitBtn: 'KẾT THÚC VÁN',
     },
     result: {
       badge: 'Kết quả chung cuộc',
@@ -244,9 +246,9 @@ export const translations: Record<Language, Translations> = {
       title: 'Werewolf',
       titleAccent: 'One Night',
       subtitle: 'A dramatic deduction game — just 1 night',
-      narratorMode: 'AI Narrator',
+      narratorMode: 'Host Mode',
       narratorModeBadge: '(Real cards required)',
-      narratorModeDesc: 'AI narrates the night phase. Requires a real One Night Werewolf card set.',
+      narratorModeDesc: 'Narrates the night phase. Requires a real One Night Werewolf card set.',
       singleMode: 'Single Device',
       singleModeDesc: 'No cards needed. Pass the phone to reveal roles and perform actions.',
       backHome: 'Back to home',
@@ -311,6 +313,7 @@ export const translations: Record<Language, Translations> = {
       title: 'Judgment Time!',
       sub: 'Count 1, 2, 3 and simultaneously point at the player you want to eliminate.',
       resultBtn: 'SEE RESULTS',
+      exitBtn: 'END GAME',
     },
     result: {
       badge: 'Final Results',

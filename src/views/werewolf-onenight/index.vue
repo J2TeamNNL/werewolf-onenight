@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, computed, watch, onMounted } from 'vue'
+import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { useIntervalFn } from '@vueuse/core'
 import { Role, type Player, ROLE_DETAILS, NIGHT_ORDER, RECOMMENDED_ROLES } from './types'
@@ -16,7 +16,12 @@ const { language, t, toggleLanguage } = useLanguage()
 // ─── Audio ────────────────────────────────────────────────────────────────────
 
 const { sfxEnabled, playNightFalls, playRoleChime, playDawn, playVoting, toggleSfx } = useAudio()
-const { voiceEnabled, speak, stopSpeech, toggleVoice } = useSpeech()
+const { voiceEnabled, voiceLabel, speak, stopSpeech, toggleVoice, cycleVoice } = useSpeech()
+
+// ─── Router ───────────────────────────────────────────────────────────────────
+
+const router = useRouter()
+const route = useRoute()
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -175,6 +180,16 @@ watch(phase, (newPhase, oldPhase) => {
   }
   if (oldPhase === 'NIGHT' && newPhase !== 'NIGHT') {
     stopSpeech()
+  }
+  router.replace({ query: { s: newPhase.toLowerCase() } })
+})
+
+// On direct URL load mid-game: can't restore state, reset to HOME
+onMounted(() => {
+  const urlPhase = route.query.s as string | undefined
+  const midGame = ['setup', 'reveal', 'night', 'day', 'voting', 'result']
+  if (urlPhase && midGame.includes(urlPhase)) {
+    phase.value = 'HOME'
   }
 })
 
@@ -426,6 +441,15 @@ function handleVotingResult() {
         @click="toggleVoice"
       >
         <Icon :icon="voiceEnabled ? 'lucide:mic' : 'lucide:mic-off'" class="size-3.5" />
+      </button>
+      <button
+        v-if="voiceEnabled"
+        class="flex h-8 items-center gap-1 border border-border-default bg-bg-surface px-2 text-text-dim transition hover:border-accent-sky hover:text-accent-sky"
+        :title="`Voice: ${voiceLabel} — click to change`"
+        @click="cycleVoice(language)"
+      >
+        <Icon icon="lucide:refresh-cw" class="size-3 shrink-0" />
+        <span class="font-display text-[10px] max-w-[60px] truncate">{{ voiceLabel }}</span>
       </button>
     </div>
 
@@ -1090,7 +1114,7 @@ function handleVotingResult() {
           class="w-full border border-accent-coral bg-accent-coral/10 py-5 font-display text-xl font-bold text-accent-coral transition hover:bg-accent-coral/20"
           @click="handleVotingResult"
         >
-          {{ t.voting.resultBtn }}
+          {{ mode === 'NARRATOR_ONLY' ? t.voting.exitBtn : t.voting.resultBtn }}
         </button>
       </div>
     </div>
