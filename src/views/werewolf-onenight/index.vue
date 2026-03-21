@@ -5,11 +5,18 @@ import { Icon } from '@iconify/vue'
 import { useIntervalFn } from '@vueuse/core'
 import { Role, type Player, ROLE_DETAILS, NIGHT_ORDER, RECOMMENDED_ROLES } from './types'
 import { useLanguage } from './composables/useLanguage'
+import { useAudio } from './composables/useAudio'
+import { useSpeech } from './composables/useSpeech'
 import { translations } from './i18n'
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 
 const { language, t, toggleLanguage } = useLanguage()
+
+// ─── Audio ────────────────────────────────────────────────────────────────────
+
+const { sfxEnabled, playNightFalls, playRoleChime, playDawn, playVoting, toggleSfx } = useAudio()
+const { voiceEnabled, speak, stopSpeech, toggleVoice } = useSpeech()
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -154,11 +161,20 @@ const {
   { immediate: false },
 )
 
-watch(phase, (newPhase) => {
+watch(phase, (newPhase, oldPhase) => {
   if (newPhase === 'DAY') {
     resumeTimer()
+    playDawn()
   } else {
     pauseTimer()
+  }
+  if (newPhase === 'NIGHT') {
+    playNightFalls()
+  } else if (newPhase === 'VOTING') {
+    playVoting()
+  }
+  if (oldPhase === 'NIGHT' && newPhase !== 'NIGHT') {
+    stopSpeech()
   }
 })
 
@@ -242,6 +258,12 @@ function nextNightStep() {
   nightActionTarget.value = null
   isRevealed.value = true
   errorMessage.value = ''
+
+  const role = currentNightRoles.value[nextIndex]
+  if (role) {
+    playRoleChime()
+    speak(t.value.roles[role].narration, language.value)
+  }
 
   startNightActionTimer()
 }
@@ -369,12 +391,44 @@ function selectSingleDeviceMode() {
 }
 
 function handleVotingResult() {
-  phase.value = 'RESULT'
+  if (mode.value === 'NARRATOR_ONLY') {
+    goHome()
+  } else {
+    phase.value = 'RESULT'
+  }
 }
 </script>
 
 <template>
   <div class="min-h-screen bg-bg-deep text-text-primary font-body">
+    <!-- ═══════════════════ AUDIO CONTROLS (global overlay) ════════════ -->
+    <div class="fixed top-4 left-4 z-10 flex items-center gap-1.5">
+      <button
+        class="flex size-8 items-center justify-center border transition"
+        :class="
+          sfxEnabled
+            ? 'border-border-default bg-bg-surface text-text-secondary hover:border-accent-sky hover:text-accent-sky'
+            : 'border-border-default bg-bg-surface text-text-dim opacity-50'
+        "
+        :title="sfxEnabled ? 'Mute SFX' : 'Unmute SFX'"
+        @click="toggleSfx"
+      >
+        <Icon :icon="sfxEnabled ? 'lucide:volume-2' : 'lucide:volume-x'" class="size-3.5" />
+      </button>
+      <button
+        class="flex size-8 items-center justify-center border transition"
+        :class="
+          voiceEnabled
+            ? 'border-border-default bg-bg-surface text-text-secondary hover:border-accent-sky hover:text-accent-sky'
+            : 'border-border-default bg-bg-surface text-text-dim opacity-50'
+        "
+        :title="voiceEnabled ? 'Mute voice' : 'Unmute voice'"
+        @click="toggleVoice"
+      >
+        <Icon :icon="voiceEnabled ? 'lucide:mic' : 'lucide:mic-off'" class="size-3.5" />
+      </button>
+    </div>
+
     <!-- ═══════════════════════════ HOME ═══════════════════════════════ -->
     <div
       v-if="phase === 'HOME'"
