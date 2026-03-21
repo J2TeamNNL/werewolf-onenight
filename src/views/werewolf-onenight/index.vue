@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 import { useIntervalFn } from '@vueuse/core'
 import { Role, type Player, ROLE_DETAILS, NIGHT_ORDER, RECOMMENDED_ROLES } from './types'
 import { useLanguage } from './composables/useLanguage'
+import { translations } from './i18n'
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 
@@ -159,6 +160,19 @@ watch(phase, (newPhase) => {
   } else {
     pauseTimer()
   }
+})
+
+// Update default player names when language changes (preserves custom names)
+watch(language, (newLang) => {
+  const prefix = translations[newLang].setup.playerPrefix
+  playerNames.value = playerNames.value.map((name, i) => {
+    const viDefault = `${translations.vi.setup.playerPrefix} ${i + 1}`
+    const enDefault = `${translations.en.setup.playerPrefix} ${i + 1}`
+    if (name === viDefault || name === enDefault) {
+      return `${prefix} ${i + 1}`
+    }
+    return name
+  })
 })
 
 // ─── Game start ───────────────────────────────────────────────────────────────
@@ -344,6 +358,16 @@ function goSetup() {
   phase.value = 'SETUP'
 }
 
+function selectNarratorMode() {
+  mode.value = 'NARRATOR_ONLY'
+  goSetup()
+}
+
+function selectSingleDeviceMode() {
+  mode.value = 'SINGLE_DEVICE'
+  goSetup()
+}
+
 function handleVotingResult() {
   phase.value = 'RESULT'
 }
@@ -403,10 +427,7 @@ function handleVotingResult() {
         <div class="space-y-3">
           <button
             class="group w-full border border-border-default bg-bg-surface p-5 text-left transition hover:border-accent-amber hover:bg-bg-elevated"
-            @click="
-              mode = 'NARRATOR_ONLY'
-              goSetup()
-            "
+            @click="selectNarratorMode"
           >
             <div class="flex items-start gap-4">
               <div
@@ -428,10 +449,7 @@ function handleVotingResult() {
 
           <button
             class="group w-full border border-border-default bg-bg-surface p-5 text-left transition hover:border-accent-sky hover:bg-bg-elevated"
-            @click="
-              mode = 'SINGLE_DEVICE'
-              goSetup()
-            "
+            @click="selectSingleDeviceMode"
           >
             <div class="flex items-start gap-4">
               <div
